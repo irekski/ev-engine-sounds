@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Coldstart · engine sounds for quiet cars</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free engine sounds that follow your real speed. Open it in an in-car browser or on your phone over Bluetooth.">
+<!-- Preview build: keep out of search engines. Remove this line (and the X-Robots-Tag in _headers) when you decide to go public. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a120f">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="is-intro" data-units="kmh">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="/" aria-label="Coldstart, home">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M9.5 34.5A17.5 17.5 0 1 1 38.5 34.5" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <path d="M24 26 L33 14" stroke="var(--amber)" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="24" cy="27" r="3.4" fill="currentColor"/>
+      </svg>
+      <span class="wordmark">Coldstart</span>
+    </a>
+    <div class="top-tools">
+      <span class="pill" id="status" role="status" aria-live="polite"><i class="dot"></i><span id="statusText">Ready</span></span>
+      <button class="chip" id="unitsBtn" type="button" aria-label="Switch between km/h and mph"><span data-u="kmh">km/h</span><span data-u="mph">mph</span></button>
+      <button class="chip chip-icon" id="settingsBtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="rack" aria-label="Sound and scene">
+      <h2 class="label">Sound</h2>
+      <ol class="sounds" id="sounds"></ol>
+      <h2 class="label">Scenery</h2>
+      <div class="scenes" id="scenes" role="radiogroup" aria-label="Scenery"></div>
+      <label class="vol">
+        <span class="label">Volume</span>
+        <input id="volume" type="range" min="0" max="100" step="1" value="55" aria-label="Volume">
+        <output id="volumeOut">55</output>
+      </label>
+    </section>
+
+    <section class="cluster" aria-label="Instrument cluster">
+      <svg id="gauge" viewBox="0 0 600 600" role="img" aria-label="Speed and engine revs">
+        <g id="ticks"></g>
+        <path id="trackArc" class="track" fill="none"/>
+        <path id="redArc" class="redzone" fill="none"/>
+        <path id="progArc" class="prog" fill="none"/>
+        <g id="marker"><path d="M300 44 L300 82" class="marker-line"/></g>
+        <g id="leds"></g>
+        <text id="speedText" class="speed" x="300" y="352" text-anchor="middle">0</text>
+        <g id="unitHit" class="unit-hit" tabindex="0" role="button" aria-label="Switch units">
+          <rect x="235" y="362" width="130" height="44" rx="8" fill="transparent"/>
+          <text id="unitText" class="unit" x="300" y="394" text-anchor="middle">KM/H</text>
+        </g>
+        <text id="rpmText" class="rpm" x="300" y="436" text-anchor="middle">800 RPM</text>
+        <g id="gearPlate" class="gear-plate">
+          <path d="M236 478 h128 l14 14 v38 h-156 v-38 z"/>
+          <text id="gearText" x="300" y="520" text-anchor="middle">D1</text>
+        </g>
+      </svg>
+      <p class="cue" id="cue" aria-live="polite"></p>
+    </section>
+
+    <section class="pedals" aria-label="Controls">
+      <div class="seg" role="radiogroup" aria-label="Gear mode">
+        <button type="button" role="radio" data-mode="auto" aria-checked="true">Auto</button>
+        <button type="button" role="radio" data-mode="manual" aria-checked="false">Manual</button>
+      </div>
+      <div class="shifter" id="shifter" aria-label="Manual shifting">
+        <button type="button" id="downBtn" aria-label="Shift down">−</button>
+        <span class="shifter-label"><b id="shiftGear">1</b><small>gear</small></span>
+        <button type="button" id="upBtn" aria-label="Shift up">+</button>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="demoToggle">
+        <span class="switch" aria-hidden="true"></span>
+        <span class="toggle-text"><b>Demo drive</b><small>No GPS. The pedal drives a pretend car.</small></span>
+      </label>
+      <button class="rev" id="rev" type="button" aria-label="Hold to rev">
+        <span class="rev-label">Hold to rev</span>
+        <span class="rev-sub" id="revSub">blips the engine</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="notes">
+      <p class="note-safe">Set up while parked. Keep the volume sensible.</p>
+      <p class="note-priv">Your location never leaves your device. We only count anonymous visits by country. No cookies.</p>
+    </div>
+  </footer>
+</div>
+
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="intro-card">
+    <p class="kicker">Free for everyone · works great in an in-car browser</p>
+    <h1 id="introTitle">Cold<span>start</span></h1>
+    <p class="lede">Give your quiet car a voice. The engine sound follows your real speed, shifts through its own gears and answers when you hold the rev button.</p>
+    <div class="intro-actions">
+      <button class="go" id="startBtn" type="button">Start engine</button>
+      <button class="ghost" id="demoBtn" type="button">Try it parked (demo)</button>
+    </div>
+    <p class="intro-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3zM12 10v4.5M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Set up while parked. Keep the volume sensible.</p>
+    <p class="intro-small">Allow location when asked: that is how it knows your speed. Phones: pair with the car over Bluetooth first.</p>
+  </div>
+</section>
+
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="settings-card">
+    <header><h2 id="settingsTitle">Settings</h2><button class="chip" value="close">Done</button></header>
+    <div class="row">
+      <div><b>Units</b><small>Speed readout</small></div>
+      <div class="seg seg-sm" role="radiogroup" aria-label="Units">
+        <button type="button" role="radio" data-units="kmh" aria-checked="true">km/h</button>
+        <button type="button" role="radio" data-units="mph" aria-checked="false">mph</button>
+      </div>
+    </div>
+    <div class="row">
+      <div><b>Scroll-wheel shifting</b><small>Manual mode: tap the left scroll wheel for next / previous track to shift up / down. Needs Background play on.</small></div>
+      <div class="seg seg-sm" role="radiogroup" aria-label="Mode">
+        <button type="button" role="radio" data-mode="auto" aria-checked="true">Auto</button>
+        <button type="button" role="radio" data-mode="manual" aria-checked="false">Manual</button>
+      </div>
+    </div>
+    <label class="row row-check">
+      <div><b>Smooth coast</b><small>When you slow down, the engine winds down with your speed instead of changing gear. Turn off to hear downshifts.</small></div>
+      <input type="checkbox" id="coastToggle" checked>
+    </label>
+    <label class="row row-check">
+      <div><b>Background play</b><small>Plays through the media player so the sound can carry on when you leave this page. Turn off if the sound cuts out.</small></div>
+      <input type="checkbox" id="mediaToggle" checked>
+    </label>
+    <div class="row">
+      <div><b>No sound?</b><small id="audioInfo">Tap to restart the audio.</small></div>
+      <button type="button" class="chip" id="fixAudio">Restart audio</button>
+    </div>
+    <div class="row">
+      <div><b>Screen</b><small id="wakeInfo">Kept awake while the engine runs, where the browser allows it.</small></div>
+    </div>
+    <p class="fine">Coldstart is a free open-source project. Every sound is made live in your browser: no recordings. Fonts: Big Shoulders Display and Barlow Semi Condensed (SIL Open Font Licence). Visits are counted anonymously by country with Cloudflare Web Analytics (no cookies, no tracking across sites). Your settings stay in this browser only.</p>
+  </form>
+</dialog>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

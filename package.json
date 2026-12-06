@@ -1,0 +1,19 @@
+{
+  "name": "coldstart-engine-sounds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "dev": "wrangler dev --local --port 8790",
+    "upload": "wrangler versions upload",
+    "shots": "node scripts/shots.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.0.0",
+    "@fontsource/big-shoulders-display": "^5.0.0",
+    "puppeteer-core": "^24.43.1",
+    "wrangler": "^4.86.0"
+  },
+  "license": "MIT"
+}

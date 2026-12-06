@@ -1,0 +1,8 @@
+# Static site only: no backend, no D1/KV/R2, no secrets. Runs on the Workers free plan.
+# No account_id is set here: `wrangler` uses the account you are logged in to (`npx wrangler login`).
+name = "coldstart-engine-sounds"
+compatibility_date = "2026-04-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
